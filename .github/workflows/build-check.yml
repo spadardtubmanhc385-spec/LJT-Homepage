@@ -1,0 +1,45 @@
+name: Build check
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.1'
+          bundler-cache: true
+      - name: Install UglifyJS
+        run: npm install -g uglify-js
+      - name: Minify JS files
+        run: uglifyjs assets/js/plugins/jquery.greedy-navigation.js assets/js/_main.js assets/js/theme.js -c -m -o assets/js/main.min.js
+      - name: Build with Jekyll
+        run: bundle exec jekyll build --baseurl "/LJT-Homepage"
+        env:
+          JEKYLL_ENV: production
+      - name: Verify site content
+        run: |
+          set -e
+          echo "=== Generated HTML pages ==="
+          find _site -name "*.html" | sort
+          echo "=== Generated root files ==="
+          find _site -maxdepth 1 -type f | sort
+          echo "=== Sample content check ==="
+          grep -rl "Paper Title Number" _site || true
+          if grep -rq "Paper Title Number" _site; then exit 1; fi
+          echo "=== About sections ==="
+          grep -o '<h2[^>]*>[^<]*</h2>' _site/index.html
+          echo "=== Publications list ==="
+          sed -n '/<ul class="publications-list">/,/<\/ul>/p' _site/publications/index.html
