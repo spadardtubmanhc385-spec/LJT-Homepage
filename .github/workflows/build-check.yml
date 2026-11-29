@@ -32,14 +32,18 @@ jobs:
       - name: Verify site content
         run: |
           set -e
+          for title in "SynLogic" "Perception Bottleneck" "Universal Truthfulness Hyperplane" "In-Context Sharpness" "C-Eval" "Composing Parameter-Efficient Modules"; do
+            grep -q "$title" _site/index.html
+            grep -q "$title" _site/publications/index.html
+          done
+          grep -q "jliugi@connect.ust.hk" _site/index.html
+          grep -q "Zhiyuan Honor Scholarship" _site/index.html
+          grep -q "MINIMAX" _site/index.html
+          grep -q "Vicent0205" _site/index.html
+          if grep -rq "Paper Title Number" _site; then exit 1; fi
           echo "=== Generated HTML pages ==="
           find _site -name "*.html" | sort
-          echo "=== Generated root files ==="
-          find _site -maxdepth 1 -type f | sort
-          echo "=== Sample content check ==="
-          grep -rl "Paper Title Number" _site || true
-          if grep -rq "Paper Title Number" _site; then exit 1; fi
           echo "=== About sections ==="
-          grep -o '<h2[^>]*>[^<]*</h2>' _site/index.html
+          grep -o '<h2[^>]*>' _site/index.html
           echo "=== Publications list ==="
-          sed -n '/<ul class="publications-list">/,/<\/ul>/p' _site/publications/index.html
+          sed -n '/publications-list/,/<\/ul>/p' _site/publications/index.html
