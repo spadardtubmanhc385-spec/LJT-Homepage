@@ -40,6 +40,7 @@ jobs:
           grep -q "Zhiyuan Honor Scholarship" _site/index.html
           grep -q "MINIMAX" _site/index.html
           grep -q "Vicent0205" _site/index.html
+          grep -rl "Paper Title Number" _site || true
           if grep -rq "Paper Title Number" _site; then
             echo "Sample publication content found"
             exit 1
